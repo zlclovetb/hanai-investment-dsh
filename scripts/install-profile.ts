@@ -12,6 +12,7 @@ import {
   manifestPathFor,
   profileDirForManifest,
   readManifest,
+  resolveDshInstallAnchor,
 } from './profile-contract.ts'
 
 interface Options {
@@ -22,7 +23,7 @@ interface Options {
 
 const options = parse(stripPnpmRunSeparator(process.argv.slice(2)))
 assertSafeExistingProfile(options.profile)
-const dshVersion = assertDshVersion(commandOutput(options.dshBin, ['--version']))
+const dshVersion = await assertDshVersion(commandOutput(options.dshBin, ['--version']), resolveDshInstallAnchor(options.dshBin))
 const existingManifest = resolveProfileManifestPath(options.profile)
 if (existsSync(existingManifest)) await assertRuntimeIdentity(profileDirForManifest(existingManifest), options.dshBin)
 

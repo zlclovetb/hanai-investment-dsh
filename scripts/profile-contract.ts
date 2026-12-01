@@ -9,11 +9,11 @@ import {
 import { delimiter, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type * as DshBoot from '@deepseek-ai/dsh-app-boot'
+import pluginManifest from '../package.json' with { type: 'json' }
 
 export const BASE_BUNDLE = '@deepseek-ai/dsh-base'
 export const WEB_APP_BUNDLE = '@deepseek-ai/dsh-web-app'
 export const HANAI_BUNDLE = 'hanai-investment-dsh'
-export const SUPPORTED_DSH_VERSION = '0.2.2-rc.2'
 export const EXPECTED_PROFILE_BUNDLES = [
   BASE_BUNDLE,
   WEB_APP_BUNDLE,
@@ -27,11 +27,21 @@ function invariant(condition: unknown, message: string): asserts condition {
 }
 
 /** Reject a CLI mismatch before changing a profile or composing its runtime. */
-export function assertDshVersion(output: string): string {
+export async function assertDshVersion(output: string, installAnchor: string): Promise<string> {
   const version = output.match(/\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/)?.[0]
-  invariant(version === SUPPORTED_DSH_VERSION,
-    `Hanai 需要 DSH ${SUPPORTED_DSH_VERSION}，当前为 ${version ?? '无法识别'}；请先更新 dsh CLI`)
+  const help = `Hanai 需要 DSH ${pluginManifest.engines.dsh}`
+  invariant(version, `${help}，无法识别当前 dsh CLI 版本`)
+  const incompatible = `${help}，当前为 ${version}；请使用兼容的 dsh CLI`
+  const boot = await loadDshBoot(createRequire(installAnchor)).catch(cause => {
+    throw new Error(incompatible, { cause })
+  })
+  invariant(typeof boot.evaluatePluginCompatibility === 'function'
+    && boot.evaluatePluginCompatibility(pluginManifest, {}, version) === undefined, incompatible)
   return version
+}
+
+async function loadDshBoot(installRequire: NodeRequire): Promise<typeof DshBoot> {
+  return await import(pathToFileURL(installRequire.resolve('@deepseek-ai/dsh-app-boot')).href) as typeof DshBoot
 }
 
 function isObject(value: unknown): value is JsonObject {
@@ -110,7 +120,7 @@ export async function assertRuntimeIdentity(profileDir: string, dshBin = 'dsh'):
   // Cordis modules so this check exercises the same resolver as a real launch.
   const installAnchor = resolveDshInstallAnchor(dshBin)
   const installRequire = createRequire(installAnchor)
-  const boot = await import(pathToFileURL(installRequire.resolve('@deepseek-ai/dsh-app-boot')).href) as typeof DshBoot
+  const boot = await loadDshBoot(installRequire)
   const { Context } = await import(pathToFileURL(installRequire.resolve('@deepseek-ai/cordis')).href) as typeof import('@deepseek-ai/cordis')
   const profile = boot.loadProfileDirectory('hanai', profileDir, installAnchor)
   invariant(profile.skippedBundles.length === 0, 'DSH 跳过了不兼容的 profile bundle')
@@ -159,20 +169,14 @@ export function resolveDshInstallAnchor(dshBin: string): string {
     const manifestPath = join(directory, 'package.json')
     if (existsSync(manifestPath)) {
       const manifest = readManifest(manifestPath)
-      if (manifest.name === '@deepseek-ai/dsh') {
-        assertDshVersion(String(manifest.version))
-        return manifestPath
-      }
+      if (manifest.name === '@deepseek-ai/dsh') return manifestPath
     }
     // npm 全局布局：bin shim 与实际包分居两处，包在 bin 目录的
     // node_modules/@deepseek-ai/dsh 下，向上逐层探测。
     const siblingPath = join(directory, 'node_modules', '@deepseek-ai', 'dsh', 'package.json')
     if (existsSync(siblingPath)) {
       const manifest = readManifest(siblingPath)
-      if (manifest.name === '@deepseek-ai/dsh') {
-        assertDshVersion(String(manifest.version))
-        return siblingPath
-      }
+      if (manifest.name === '@deepseek-ai/dsh') return siblingPath
     }
     const parent = dirname(directory)
     invariant(parent !== directory, `无法从 ${dshBin} 定位 @deepseek-ai/dsh 安装目录`)

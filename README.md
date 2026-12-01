@@ -13,7 +13,7 @@
 
 DeepSeek Harness（DSH）负责模型、Agent、工具、Session、流式事件和会话持久化；Hanai Worth 负责证券与估值数据、自选分组、研究资料、不可变报告快照和全部产品界面。
 
-插件包名为 `hanai-investment-dsh`，默认安装到 DSH 的 `web` Profile，与原生聊天和其它插件共存。当前适配目标 DSH 版本为 `0.2.2-rc.2`。
+插件包名为 `hanai-investment-dsh`，默认安装到 DSH 的 `web` Profile，与原生聊天和其它插件共存。兼容范围为 `>=0.2.2-rc.2 <0.2.3-0`。
 
 品牌中的两条趋势线在证据点形成金叉：价格给出市场报价，研究帮助看见价值。每一份研判，都应能回到证据、方法与上下文。
 
@@ -234,17 +234,17 @@ flowchart LR
 
 - Node.js `>=24.9.0`
 - pnpm `11.7.0`
-- DeepSeek Harness `0.2.2-rc.2`；CLI、CLI 自带的 Web App 与 Hanai 声明的 DSH 依赖版本必须一致
+- DeepSeek Harness `>=0.2.2-rc.2 <0.2.3-0`，使用 CLI 自带的 Web App 和 DSH 运行时依赖
 - 一个 DeepSeek API Key（只在实际运行 Agent 时需要）
 
-DSH 仍处于 pre-release，rc 之间不承诺兼容。安装器会在修改 Profile 前检查 CLI 是否为 `0.2.2-rc.2`。包内 `engines.dsh` 也限定同一版本，供 DSH 明确识别目标兼容版本。仓库把 Host、Client 和 profile 装配都纳入兼容性检查；升级时需运行完整门禁，并实际启动隔离的 Web Profile，不能只检查配置组合。
+安装器和 DSH 启动共用包内的 `engines.dsh` 兼容范围，安装器在修改 Profile 前使用所选 CLI 的兼容检查。开发依赖和锁文件固定 SDK 构建基线。升级 DSH 时需验证 Host、Client 和 Profile 装配，并实际启动隔离的 Web Profile。
 
 ## 从源码安装
 
 ```bash
 git clone git@github.com:hancao97/hanai-investment-dsh.git
 cd hanai-investment-dsh
-npm install -g @deepseek-ai/dsh@0.2.2-rc.2
+npm install -g "@deepseek-ai/dsh@>=0.2.2-rc.2 <0.2.3-0"
 pnpm install --frozen-lockfile
 pnpm run build
 pnpm run profile:install -- --package .

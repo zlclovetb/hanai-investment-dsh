@@ -11,6 +11,7 @@ import {
   manifestPathFor,
   profileDirForManifest,
   readManifest,
+  resolveDshInstallAnchor,
 } from './profile-contract.ts'
 
 const args = stripPnpmRunSeparator(process.argv.slice(2))
@@ -27,7 +28,7 @@ if (!/^[A-Za-z0-9._-]+$/.test(profile)) throw new Error('非法 profile 名称')
 const version = spawnSyncShell(dshBin, ['--version'], { encoding: 'utf8' })
 if (version.error !== undefined) throw version.error
 if (version.status !== 0) throw new Error(String(version.stderr) || '无法读取 dsh CLI 版本')
-assertDshVersion(String(version.stdout))
+await assertDshVersion(String(version.stdout), resolveDshInstallAnchor(dshBin))
 const dshHome = process.env.DSH_HOME?.trim() || join(homedir(), '.dsh')
 const manifestPath = manifestPathFor(dshHome, profile)
 if (!existsSync(manifestPath)) throw new Error(`profile ${profile} 不存在：${manifestPath}`)
