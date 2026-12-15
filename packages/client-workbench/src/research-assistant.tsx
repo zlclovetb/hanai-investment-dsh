@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import type { ModelProviderGroup, PromptContentPart } from '@deepseek-ai/dsh-api-session-controller/types'
+import type { PromptContentPart } from '@deepseek-ai/dsh-api-session-controller/types'
+import type { ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controller/types'
 import type { ExpertChat } from '../../contracts/src/index.ts'
 import { RESEARCH_FILE_ACCEPT, RESEARCH_FILE_MAX_BYTES, RESEARCH_STARTERS, type ResearchAttachment } from '../../contracts/src/research-assistant.ts'
 import { ChatPanel } from '../../client-chat/src/index.tsx'

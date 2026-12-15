@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { HanaiWorkbench } from './app.tsx'
 import { HanaiClient } from './api.ts'
 
-export const inject = ['slots', 'layout', 'sessions', 'connection', 'remote', 'remote.credentials', 'remote.session', 'uiConversation', 'uiSession']
+export const inject = ['slots', 'layout', 'sessions', 'connection', 'remote', 'remote.credentials', 'remote.models', 'remote.session', 'uiConversation', 'uiSession']
 
 const PANEL_ID = 'hanai-investment-workbench'
 

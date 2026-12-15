@@ -1,9 +1,4 @@
 # Add Hanai after the existing Base and Web App bundles. Native UI stays enabled.
-- id: connection
-  # Preserve DSH's webStartup config dependency and expose webServer for
-  # Connection's authenticated /hanai channel registration.
-  inject: [webStartup, webServer]
-
 - insert:
     - id: hanai-investment
       name: hanai-investment-dsh

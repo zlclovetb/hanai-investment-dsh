@@ -30,12 +30,10 @@ function manifest(bundles = [...EXPECTED_PROFILE_BUNDLES] as string[]): Record<s
 }
 
 describe('Hanai DSH profile contract', () => {
-  it('accepts the compatible release candidates and stable release before profile mutation', async () => {
+  it('accepts the targeted DSH release before profile mutation', async () => {
     const installAnchor = fileURLToPath(new URL('../package.json', import.meta.url))
-    for (const version of ['0.2.2-rc.2', '0.2.2-rc.5', '0.2.2-rc.10', '0.2.2']) {
-      await expect(assertDshVersion(version + '\n', installAnchor)).resolves.toBe(version)
-    }
-    for (const version of ['0.2.1', '0.2.2-rc.1', '0.2.3-alpha.1', '0.2.3', '0.3.0']) {
+    await expect(assertDshVersion('0.3.0-rc.1\n', installAnchor)).resolves.toBe('0.3.0-rc.1')
+    for (const version of ['0.2.2-rc.5', '0.3.0-alpha.1', '0.3.0-rc.2', '0.3.0']) {
       await expect(assertDshVersion(version, installAnchor)).rejects.toThrow(/需要 DSH/)
     }
     await expect(assertDshVersion('unknown', installAnchor)).rejects.toThrow(/无法识别/)

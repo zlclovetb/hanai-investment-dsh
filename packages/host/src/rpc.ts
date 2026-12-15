@@ -159,6 +159,22 @@ export interface HanaiRpcHandler {
   Promise<HanaiResponse<K>>
 }
 
+export function createHanaiRpcHandler(service: HanaiRpcHandler) {
+  return async (endpoint: string, payload: unknown, signal: AbortSignal, peer: { readonly principal: { readonly kind: string } }): Promise<RpcResult<unknown>> => {
+    if (peer.principal.kind !== 'owner') {
+      return { ok: false, error: { code: 'forbidden', message: '仅 DSH 所有者可访问值见', details: {} } }
+    }
+    if (!isHanaiEndpoint(endpoint)) return badRequest(`未知 Hanai endpoint：${endpoint}`)
+    try {
+      const request = parseHanaiRequest(endpoint, payload)
+      return ok(await service.call(endpoint, request, signal))
+    } catch (error) {
+      if (error instanceof Error && error.name === 'ZodError') return badRequest(error.message)
+      return internalError(error)
+    }
+  }
+}
+
 function safeErrorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error)
   // Do not echo credential-shaped strings through the generic business boundary.

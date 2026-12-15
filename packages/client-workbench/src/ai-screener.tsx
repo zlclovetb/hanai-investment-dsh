@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ModelProviderGroup } from '@deepseek-ai/dsh-api-session-controller/types'
+import type { ModelProviderGroup } from '@deepseek-ai/dsh-api-settings-controller/types'
 import type { ExpertChat, WatchGroup } from '../../contracts/src/index.ts'
 import { describeTechnicalRule } from '../../contracts/src/technical-screen.ts'
 import { TechnicalFunnel } from './technical-funnel.tsx'

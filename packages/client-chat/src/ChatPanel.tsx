@@ -885,11 +885,14 @@ function CommandCard({ command }: { command: Extract<ChatNode, { kind: 'command'
 }
 
 function CompactionCard({ data }: { data: Extract<ChatNode, { kind: 'compaction' }>['data'] }) {
+  if (data.kind === 'compaction-progress') {
+    const label = data.status === 'running' ? '正在压缩上下文'
+      : data.status === 'interrupted' ? '上下文压缩已中断'
+      : data.error ? '上下文压缩失败' : '上下文压缩已结束'
+    return <div className={css.systemCard} role="status">{label}</div>
+  }
   return (
-    <details className={css.systemCard}>
-      <summary>上下文已压缩{data.shadowedItemCount === null ? '' : ` · ${data.shadowedItemCount} 项`}</summary>
-      {data.summary !== null && <div className={css.text}>{data.summary}</div>}
-    </details>
+    <div className={css.systemCard}>上下文已压缩{data.shadowedItemCount === null ? '' : ` · ${data.shadowedItemCount} 项`}</div>
   )
 }
 

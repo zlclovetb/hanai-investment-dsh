@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { parseHanaiRequest } from '../src/rpc.ts'
+import { createHanaiRpcHandler, parseHanaiRequest } from '../src/rpc.ts'
 import { DEFAULT_SCAN_QUERY } from '../../contracts/src/market-scan.ts'
+
+it('denies a shared-session viewer access to the Hanai RPC', async () => {
+  let called = false
+  const handler = createHanaiRpcHandler({ async call() { called = true; throw new Error('fixture') } })
+  const signal = new AbortController().signal
+  await expect(handler('market.history.list', {}, signal, { principal: { kind: 'share-viewer' } }))
+    .resolves.toMatchObject({ ok: false, error: { code: 'forbidden' } })
+  expect(called).toBe(false)
+  await handler('market.history.list', {}, signal, { principal: { kind: 'owner' } })
+  expect(called).toBe(true)
+})
 
 describe('Hanai RPC request validation', () => {
   it('bounds financial scanning without accepting arbitrary source URLs or unsupported upper bounds', () => {
