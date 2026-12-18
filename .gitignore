@@ -14,3 +14,7 @@ __pycache__/
 .playwright-mcp
 .codex
 .scratch
+/tests/artifacts/
+/tests/.auth/
+/tests/playwright-report/
+/tests/test-results/

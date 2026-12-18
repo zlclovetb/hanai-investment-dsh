@@ -7,6 +7,14 @@
 
 ## 1. 结论
 
+### 源码导航
+
+2026-12-18 核对源码（基线 `f68a36f`）。以下说明覆盖工作台入口和行情读取，部署实例需另验。
+
+- [工作台入口](../packages/client-workbench/src/index.tsx) 的 `apply` 向 DSH 注册侧栏和主面板。[HanaiWorkbench](../packages/client-workbench/src/app.tsx) 以组件状态管理内部路由，关闭时交回 DSH。
+- [Host RPC](../packages/host/src/rpc.ts) 将请求交给[业务服务](../packages/host/src/service.ts)。今日市场通过 `market.snapshot` 读取[行情快照](../packages/host/src/market-snapshots.ts)，历史归档使用[领域数据库](../packages/domain/src/database.ts)。详见[历史口径](market-page-history.md)、[宏观数据](macro-data-architecture.md)。
+- [Profile 装配](dsh-profile-deployment.md) · [启动验收](startup-and-verification.md) · [测试工作区](../tests/README.md)
+
 Hanai Worth · 值见当前以兼容包名 `hanai-investment-dsh` 实现为一个树外 DeepSeek Harness Bundle。它复用 DSH 的模型、凭据、Agent、Session、会话历史、流式事件和 Web Client 插件机制；Hanai Worth 自己拥有股票、行情、估值、自选、大师研判、专家开放对谈、报告版本和聊天呈现等业务能力。
 
 React 工作台包含行情、选股和投研页面，侧栏结构见 [入口和页面容器](#61-入口和页面容器)。Hanai 默认安装到 `web`，通过 `sidebar.panellist` 入口选中 `main` 面板，按需挂载工作台；返回后卸载工作台并显示原生会话。内部路由使用内存状态，不改写 DSH 的 URL。Hanai 自己渲染消息时间线和 composer，所有轮次仍发送给绑定的 DSH Session。

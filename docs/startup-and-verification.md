@@ -1,5 +1,7 @@
 # Hanai Worth · 值见 DSH 启动与验收报告
 
+当前可执行用例见[测试工作区](../tests/README.md)。前后端验收产物统一保存在 `tests/artifacts/`，下文历次验收记录仅代表对应版本。
+
 > 本文包含独立 Profile 阶段的历史验收记录；当前分支已改为 `web` 普通插件，当前版本和安装命令见 [README](../README.md#运行要求)，Profile 装配规则见 [插件部署指南](dsh-profile-deployment.md)。旧验收不能作为本次插件迁移的运行证明。
 
 
