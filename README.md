@@ -4,7 +4,7 @@
 
 ![Hanai Worth · 值见——以向上 K 线、MACD 金叉与证据点构成的价值研究品牌图](docs/assets/hanai-worth-hero.svg)
 
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek_Harness-0.3.0--rc.1-4F7CFF)](https://github.com/deepseek-ai/deepseek-harness)
+[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek_Harness-0.3.x-4F7CFF)](#运行要求)
 [![Node.js](https://img.shields.io/badge/Node.js-requirements-339933?logo=nodedotjs&logoColor=white)](#运行要求)
 [![Tests](https://img.shields.io/badge/tests-passing-2EA44F)](packages)
 [![License](https://img.shields.io/badge/license-MIT-111827)](LICENSE)
@@ -234,24 +234,24 @@ flowchart LR
 
 | 值见版本 | 支持的 DSH 版本 |
 | --- | --- |
-| `0.2.0` | 仅 `0.3.0-rc.1` |
+| `0.2.0` | `>=0.3.0-rc.1 <0.4.0-0` |
 | `0.1.0`（源码提交 `88f4fc2`） | `>=0.2.2-rc.2 <0.2.3-0`，包括 `0.2.2-rc.5` |
 
 `0.2.0` 迁移到新版 DSH 的模型目录、聊天投影和 Web 插件装配接口。从 `0.1.0` 升级时，先升级 Node.js 和 DSH，再按下方步骤重新构建并安装值见。继续使用 DSH 0.2.2 时，请使用表中的 `0.1.0` 源码版本。
 
 - Node.js `^24.22.3 || >=26.13.1`
 - pnpm `11.7.0`
-- DeepSeek Harness `0.3.0-rc.1`，使用 CLI 自带的 Web App 和 DSH 运行时依赖
+- DeepSeek Harness 0.3 系列，自 `0.3.0-rc.1` 起，使用 CLI 自带的 Web App 和 DSH 运行时依赖
 - 一个 DeepSeek API Key（只在实际运行 Agent 时需要）
 
-安装器和 DSH 启动共用包内的 `engines.dsh` 兼容范围，安装器在修改 Profile 前使用所选 CLI 的兼容检查。开发依赖和锁文件固定 SDK 构建基线。升级 DSH 时需验证 Host、Client 和 Profile 装配，并实际启动隔离的 Web Profile。
+安装器和 DSH 启动共用包内的 `engines.dsh` 兼容范围，安装器在修改 Profile 前使用所选 CLI 的兼容检查。开发依赖和锁文件固定在 `0.3.0-rc.1` SDK 基线。升级 DSH 时需验证 Host、Client 和 Profile 装配，并实际启动隔离的 Web Profile。
 
 ## 从源码安装
 
 在包含 `0.2.0` 适配的 `dsh-plugin` 工作树根目录执行：
 
 ```bash
-npm install -g "@deepseek-ai/dsh@0.3.0-rc.1"
+npm install -g "@deepseek-ai/dsh@>=0.3.0-rc.1 <0.4.0-0"
 pnpm install --frozen-lockfile
 pnpm run build
 pnpm run profile:install -- --package .

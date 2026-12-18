@@ -43,7 +43,7 @@ const EXPECTED_CLIENT_INJECT = [
   '@deepseek-ai/dsh-client-ui-user-questions',
 ]
 
-const DSH_PEER_RANGE = '0.3.0-rc.1'
+const DSH_PEER_RANGE = '>=0.3.0-rc.1 <0.4.0-0'
 const DSH_DEV_VERSION = '0.3.0-rc.1'
 const DYNAMIC_DSH_PEERS = [
   '@deepseek-ai/dsh-agent-default-model',
