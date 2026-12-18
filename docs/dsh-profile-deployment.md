@@ -25,7 +25,7 @@ dsh web
 
 安装器只通过 `dsh plugin --profile web add` 添加本插件，不重写 manifest，不重排或删除其它插件。Base、Web App 来自 DSH 安装目录，在 Hanai 之前即可，不要求相邻。原生模型设置保持启用。已有其它 Web Profile 可显式传 `--profile <name>`；不支持把仅含 Base 的自定义 Profile 自动改造成 Web Profile。
 
-启动后点击原生侧栏「值见」进入工作台，点击「返回 DSH」回到会话；加载中和失败页也可返回。内部页面使用内存导航，不覆盖原生 URL。关闭或刷新后重新进入默认页，业务数据、宿主后台任务仍保留。卸载使用 `dsh plugin --profile web remove hanai-investment-dsh` 并重启，不删除业务数据。
+启动后点击原生侧栏「值见」进入工作台，点击右上角的 × 回到会话。加载中和失败页也可返回。内部页面使用内存导航，不覆盖原生 URL。关闭或刷新后重新进入默认页，业务数据、宿主后台任务仍保留。卸载使用 `dsh plugin --profile web remove hanai-investment-dsh` 并重启，不删除业务数据。
 
 默认业务目录仍为 `~/.hanai-investment-dsh`，不会因迁移 Profile 初始化空库；DSH Session 使用同一 `DSH_HOME` 时可续用。禁止同时启动多个进程写同一业务目录。模型与凭据由同一 DSH 管理，修改默认模型也会影响原生界面。
 

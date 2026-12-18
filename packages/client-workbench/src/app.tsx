@@ -130,6 +130,7 @@ export interface HanaiWorkbenchProps {
 
 export function HanaiWorkbench({ client, onClose, initialPath }: HanaiWorkbenchProps) {
   const [bootstrap, setBootstrap] = useState<BootstrapData | null>(null)
+  const stockOrigin = useRef<AppRoute>({ page: 'dashboard' })
   const [route, setRoute] = useState<AppRoute>(() => routeFromHash(initialPath ?? ''))
   const activePage = activeNavPage(route)
   const activeGroup = navGroupFor(activePage)
@@ -200,7 +201,10 @@ export function HanaiWorkbench({ client, onClose, initialPath }: HanaiWorkbenchP
     return <Splash title="Hanai Worth 暂时无法启动" detail={fatal ?? '未知错误'} action={<div className={styles['splashActions']}><button onClick={() => void reload()}>重新连接</button>{onClose && <button onClick={onClose}>返回 DSH</button>}</div>} />
   }
 
-  const openStock = (stock: Pick<SecurityMaster, 'secId'>) => navigate(`/stock/${encodeURIComponent(stock.secId)}`)
+  const openStock = (stock: Pick<SecurityMaster, 'secId'>) => {
+    if (route.page !== 'stock') stockOrigin.current = route
+    navigate(`/stock/${encodeURIComponent(stock.secId)}`)
+  }
   const openJudgement = (id: string) => navigate(`/judgements/${encodeURIComponent(id)}`)
   const openExpertChat = (id: string) => navigate(`/expert-chats/${encodeURIComponent(id)}`)
   return (
@@ -264,7 +268,11 @@ export function HanaiWorkbench({ client, onClose, initialPath }: HanaiWorkbenchP
             <kbd>⌘K</kbd>
           </button>
           <div className={styles['topbarActions']}>
-            {onClose && <button className={styles['closeApp']} onClick={onClose}>返回 DSH</button>}
+            {route.page === 'stock' && (
+              <button className={styles['toolbarButton']} title="返回上一页" aria-label="返回上一页" onClick={() => setRoute(stockOrigin.current)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+              </button>
+            )}
             <FullscreenToggle />
             <ThemeToggle
               theme={bootstrap.theme}
@@ -275,6 +283,11 @@ export function HanaiWorkbench({ client, onClose, initialPath }: HanaiWorkbenchP
                   .catch(error => notify(messageOf(error), 'error'))
               }}
             />
+            {onClose && (
+              <button className={styles['toolbarButton']} title="返回 DSH" aria-label="返回 DSH" onClick={onClose}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+              </button>
+            )}
           </div>
         </header>
 
@@ -1927,7 +1940,7 @@ function PageHeader({ title, description, meta, action, className = '' }: { titl
 
 function ThemeToggle({ theme, onToggle }: { theme: ThemeId; onToggle: () => void }) {
   const target = theme === 'dark' ? '亮色' : '黑夜'
-  return <button className={styles['themeToggle']} title={`切换为${target}模式`} aria-label={`切换为${target}模式`} onClick={onToggle}>{theme === 'dark' ? '☀' : '☾'}</button>
+  return <button className={styles['toolbarButton']} title={`切换为${target}模式`} aria-label={`切换为${target}模式`} onClick={onToggle}>{theme === 'dark' ? '☀' : '☾'}</button>
 }
 
 function FullscreenToggle() {
@@ -1960,7 +1973,7 @@ function FullscreenToggle() {
   }
 
   return (
-    <button className={styles['fullscreenToggle']} title={label} aria-label={label} onClick={() => void toggle()}>
+    <button className={styles['toolbarButton']} title={label} aria-label={label} onClick={() => void toggle()}>
       {fullscreen ? <ExitFullscreenIcon /> : <EnterFullscreenIcon />}
     </button>
   )

@@ -779,6 +779,9 @@ describe('HanaiWorkbench old-client parity', () => {
     fireEvent.change(screen.getByRole('combobox', { name: '从自选切换股票' }), { target: { value: '1.600519' } })
     await screen.findByRole('heading', { name: '贵州茅台' })
     expect((screen.getByRole('combobox', { name: '从自选切换股票' }) as HTMLSelectElement).value).toBe('1.600519')
+    fireEvent.click(screen.getByRole('button', { name: '返回上一页' }))
+    await screen.findByRole('heading', { name: '自选与发现' })
+    expect(screen.queryByRole('button', { name: '返回上一页' })).toBeNull()
   })
 
   it('keeps stocks selectable by code when local watch names cannot load', async () => {
@@ -1433,6 +1436,18 @@ function publicationFixture(): MarketSnapshot {
   add('global.indices', { indices: GLOBAL_INDICES.map(item => ({ ...dashboard.overview.indices[0]!, code: item.code, name: item.name, marketDate: '2026-10-27', meta: fresh })), meta: fresh })
   return { id: 'snapshot-' + Date.now(), startedAt: fresh.fetchedAt, publishedAt: fresh.fetchedAt, snapshot: { date: '2026-10-27', records, panels: Object.keys(records), capturedAt: fresh.fetchedAt }, quotes: null, quoteCodes: [], errors: {} }
 }
+
+it('puts the icon-only DSH exit last in the toolbar', async () => {
+  const onClose = vi.fn()
+  render(<HanaiWorkbench client={makeClient({})} initialPath="/watch" onClose={onClose} />)
+  await screen.findByRole('heading', { name: '自选与发现' })
+  const close = screen.getByRole('button', { name: '返回 DSH' })
+  expect(close.parentElement?.lastElementChild).toBe(close)
+  expect(close.querySelector('svg')).not.toBeNull()
+  expect(close.textContent).toBe('')
+  fireEvent.click(close)
+  expect(onClose).toHaveBeenCalledOnce()
+})
 
 it('can return to DSH while bootstrap is pending or has failed', async () => {
   const onClose = vi.fn()
